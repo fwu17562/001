@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#12343b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="管徑選用" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>台灣電工法規電線管徑選用工具</title>
+  <style>
+    :root {
+      --ink: #16202a;
+      --muted: #65717e;
+      --line: #cfd8e3;
+      --soft-line: #e7edf3;
+      --paper: #ffffff;
+      --wash: #f5f8fb;
+      --teal: #0f766e;
+      --teal-deep: #0b4f4a;
+      --cyan: #dff7f3;
+      --amber: #fff4ce;
+      --amber-deep: #9a6500;
+      --green: #dff7e6;
+      --green-deep: #126b36;
+      --red: #ffe2e2;
+      --red-deep: #991b1b;
+      --violet: #eef2ff;
+      --blue: #e7f0ff;
+      --shadow: 0 12px 28px rgba(22, 32, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--wash);
+      color: var(--ink);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 6px;
+      min-height: 34px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--teal);
+    }
+
+    button.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    button.danger:hover {
+      border-color: #ef4444;
+      color: var(--red-deep);
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 9px;
+    }
+
+    input[type="number"] {
+      text-align: right;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: #12343b;
+      color: #fff;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 4px solid #f2b84b;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: #f7fafc;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark svg {
+      width: 31px;
+      height: 31px;
+      display: block;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .topbar small {
+      color: #d8e9ec;
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      background: #fff;
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+      min-width: 150px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(86px, 1fr));
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #fff;
+      min-height: 34px;
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 0;
+      min-height: 32px;
+      border-right: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .segmented button:last-child {
+      border-right: 0;
+    }
+
+    .segmented button.active {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    main {
+      padding: 18px 22px 26px;
+      display: grid;
+      grid-template-columns: minmax(680px, 1fr) 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      min-height: 44px;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fbfdff;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+      background: var(--violet);
+    }
+
+    .metric {
+      padding: 12px 13px;
+      border-right: 1px solid #d8def7;
+      min-height: 72px;
+    }
+
+    .metric:last-child {
+      border-right: 0;
+    }
+
+    .metric .label {
+      display: block;
+      color: #4f5b6b;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .metric .value {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .metric .sub {
+      display: block;
+      margin-top: 4px;
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .metric.ok {
+      background: var(--green);
+      color: var(--green-deep);
+    }
+
+    .metric.warn {
+      background: var(--red);
+      color: var(--red-deep);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--soft-line);
+      border-right: 1px solid var(--soft-line);
+      padding: 7px;
+      vertical-align: middle;
+      background: #fff;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    thead th {
+      background: #e5f4f1;
+      font-size: 12px;
+      font-weight: 800;
+      color: #163033;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #fbfdff;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .line-table th:nth-child(1) { width: 46px; }
+    .line-table th:nth-child(2) { width: 140px; }
+    .line-table th:nth-child(3) { width: 190px; }
+    .line-table th:nth-child(4) { width: 76px; }
+    .line-table th:nth-child(5) { width: 95px; }
+    .line-table th:nth-child(6) { width: 105px; }
+    .line-table th:nth-child(7) { width: 110px; }
+    .line-table th:nth-child(8) { width: 120px; }
+    .line-table th:nth-child(9) { width: 58px; }
+
+    .side {
+      display: grid;
+      gap: 18px;
+    }
+
+    .canvas-box {
+      padding: 14px;
+      display: grid;
+      place-items: center;
+      background: #f9fbfc;
+      border-bottom: 1px solid var(--line);
+    }
+
+    #previewCanvas {
+      width: 300px;
+      height: 300px;
+      max-width: 100%;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .recommend-table th:nth-child(1) { width: 72px; }
+    .recommend-table th:nth-child(2) { width: 88px; }
+    .recommend-table th:nth-child(3) { width: 92px; }
+    .recommend-table th:nth-child(4) { width: 74px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--blue);
+      color: #1d4b85;
+      white-space: nowrap;
+    }
+
+    .pill.ok {
+      background: var(--green);
+      color: var(--green-deep);
+    }
+
+    .pill.warn {
+      background: var(--red);
+      color: var(--red-deep);
+    }
+
+    .database {
+      margin-top: 18px;
+    }
+
+    .db-controls {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      flex-wrap: wrap;
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfdff;
+    }
+
+    .db-table th:nth-child(1) { width: 140px; }
+    .db-table th:nth-child(2) { width: 190px; }
+    .db-table th:nth-child(3) { width: 90px; }
+    .db-table th:nth-child(4) { width: 120px; }
+
+    .source {
+      padding: 12px 13px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      border-top: 1px solid var(--line);
+      background: #fbfdff;
+    }
+
+    .source a {
+      color: var(--teal-deep);
+      word-break: break-all;
+    }
+
+    .empty-note {
+      padding: 22px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .od-estimated {
+      color: var(--amber-deep);
+      font-weight: 700;
+    }
+
+    .od-manual {
+      color: var(--green-deep);
+      font-weight: 700;
+    }
+
+    @media (max-width: 1120px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        grid-template-columns: minmax(300px, 360px) 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar,
+      .toolbar,
+      main {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar {
+        align-items: stretch;
+      }
+
+      .field {
+        min-width: 100%;
+      }
+
+      .segmented {
+        width: 100%;
+      }
+
+      .summary-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .metric {
+        border-bottom: 1px solid #d8def7;
+      }
+
+      .side {
+        grid-template-columns: 1fr;
+      }
+
+      #previewCanvas {
+        width: 100%;
+        height: auto;
+      }
+
+      .table-wrap {
+        overflow: visible;
+      }
+
+      .line-table,
+      .recommend-table,
+      .db-table {
+        min-width: 0;
+        table-layout: auto;
+      }
+
+      .line-table thead,
+      .recommend-table thead,
+      .db-table thead {
+        display: none;
+      }
+
+      .line-table tbody tr,
+      .recommend-table tbody tr,
+      .db-table tbody tr {
+        display: block;
+        margin: 10px 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        overflow: hidden;
+      }
+
+      .line-table td,
+      .recommend-table td,
+      .db-table td {
+        display: grid;
+        grid-template-columns: 108px minmax(0, 1fr);
+        align-items: center;
+        gap: 10px;
+        border-right: 0;
+        padding: 9px 10px;
+        text-align: left;
+      }
+
+      .line-table td::before,
+      .recommend-table td::before,
+      .db-table td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-weight: 800;
+        font-size: 12px;
+      }
+
+      .line-table td.center,
+      .recommend-table td.center,
+      .line-table td.num,
+      .recommend-table td.num {
+        text-align: left;
+      }
+
+      .line-table td input,
+      .line-table td select,
+      .db-table td input {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      .toolbar,
+      .panel-actions,
+      .database {
+        display: none;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      main {
+        display: block;
+        padding: 0;
+      }
+
+      .panel {
+        box-shadow: none;
+        border-radius: 0;
+        margin-bottom: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <circle cx="24" cy="24" r="19" fill="#dff7f3" stroke="#0f766e" stroke-width="4"></circle>
+            <circle cx="18" cy="20" r="4" fill="#f2b84b"></circle>
+            <circle cx="29" cy="19" r="3.6" fill="#4b8fe8"></circle>
+            <circle cx="24" cy="30" r="5" fill="#ef6f6c"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>台灣電工法規電線管徑選用工具</h1>
+          <small>用戶用電設備裝置規則：第328、343條及表三二八～八</small>
+        </div>
+      </div>
+      <small>區網共享版</small>
+    </header>
+
+    <section class="toolbar" aria-label="管路設定">
+      <div class="field">
+        <label for="pipeMode">採用電管</label>
+        <select id="pipeMode"></select>
+      </div>
+      <div class="field">
+        <label for="projectName">案名</label>
+        <input id="projectName" value="管徑初估" />
+      </div>
+      <div class="field">
+        <label for="routeName">管路/迴路</label>
+        <input id="routeName" value="R-01" />
+      </div>
+      <div class="field">
+        <label for="fillMode">管內容許率</label>
+        <select id="fillMode">
+          <option value="code">依法規</option>
+          <option value="0.5">50%</option>
+          <option value="0.6">60%</option>
+          <option value="0.7">70%</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="customPipe">自選管徑</label>
+        <select id="customPipe"></select>
+      </div>
+      <button type="button" class="primary" id="addLineBtn"><span aria-hidden="true">＋</span>新增線材</button>
+      <button type="button" id="installBtn" hidden><span aria-hidden="true">▣</span>安裝APP</button>
+      <button type="button" id="exportBtn"><span aria-hidden="true">↓</span>匯出CSV</button>
+      <button type="button" id="printBtn"><span aria-hidden="true">⎙</span>列印</button>
+      <button type="button" class="danger" id="clearBtn"><span aria-hidden="true">↺</span>清空</button>
+    </section>
+
+    <main>
+      <section class="panel" aria-label="管徑計算">
+        <div class="summary-strip" id="summaryStrip"></div>
+        <div class="panel-head">
+          <h2 class="panel-title">線材明細</h2>
+          <div class="panel-actions">
+            <span class="pill" id="lineCountPill">0 筆</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="line-table">
+            <thead>
+              <tr>
+                <th>啟用</th>
+                <th>電線種類</th>
+                <th>規格</th>
+                <th>數量</th>
+                <th>外徑(mm)</th>
+                <th>單條面積</th>
+                <th>合計面積</th>
+                <th>外徑來源</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="lineRows"></tbody>
+          </table>
+        </div>
+        <div class="source">
+          電纜外徑請以實際廠牌型錄或現場資料覆核。多芯電纜依表三二八～八註3，以單一導線計算占用導線管空間百分比。
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel" aria-label="管徑結果">
+          <div class="panel-head">
+            <h2 class="panel-title">推薦管徑</h2>
+            <span class="pill" id="statusPill">待輸入</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="previewCanvas" width="600" height="600" aria-label="管內截面示意"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table class="recommend-table">
+              <thead>
+                <tr>
+                  <th>電管</th>
+                  <th>建議管徑</th>
+                  <th>可用面積</th>
+                  <th>使用率</th>
+                </tr>
+              </thead>
+              <tbody id="recommendRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="法規來源">
+          <div class="panel-head">
+            <h2 class="panel-title">查表依據</h2>
+          </div>
+          <div class="source">
+            RSG：表三二八～六。EMT：表三二八～七，並增列市售4吋規格。PVC：表三四三～四。電纜填充率可選依法規，或自訂50%、60%、70%；依法規時為1條53%、2條31%、超過2條40%。<br />
+            <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=J0030018" target="_blank" rel="noreferrer">全國法規資料庫：用戶用電設備裝置規則</a>
+          </div>
+        </section>
+      </aside>
+
+      <section class="panel database" aria-label="市售規格資料庫">
+        <div class="panel-head">
+          <h2 class="panel-title">市售規格資料庫</h2>
+          <div class="panel-actions">
+            <button type="button" id="resetDbBtn"><span aria-hidden="true">↺</span>還原外徑</button>
+          </div>
+        </div>
+        <div class="db-controls">
+          <div class="field">
+            <label for="dbType">種類</label>
+            <select id="dbType"></select>
+          </div>
+          <div class="field">
+            <label for="dbSearch">搜尋規格</label>
+            <input id="dbSearch" placeholder="例：3C、5.5、12P" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="db-table">
+            <thead>
+              <tr>
+                <th>電線種類</th>
+                <th>規格</th>
+                <th>外徑(mm)</th>
+                <th>來源</th>
+              </tr>
+            </thead>
+            <tbody id="dbRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const CONDUITS = {
+      "RSG管": [
+        { size: 16, cap40: 84, cap60: 126 },
+        { size: 22, cap40: 150, cap60: 225 },
+        { size: 28, cap40: 251, cap60: 376 },
+        { size: 36, cap40: 427, cap60: 640 },
+        { size: 42, cap40: 574, cap60: 862 },
+        { size: 54, cap40: 919, cap60: 1373 },
+        { size: 70, cap40: 1520, cap60: 2281 },
+        { size: 82, cap40: 2126, cap60: 3190 },
+        { size: 92, cap40: 2756, cap60: 4135 },
+        { size: 104, cap40: 3554, cap60: 5331 }
+      ],
+      "EMT管": [
+        { size: 15, cap40: 57, cap60: 85 },
+        { size: 19, cap40: 79, cap60: 118 },
+        { size: 25, cap40: 154, cap60: 231 },
+        { size: 31, cap40: 256, cap60: 385 },
+        { size: 39, cap40: 382, cap60: 573 },
+        { size: 51, cap40: 711, cap60: 1066 },
+        { size: 63, cap40: 1116, cap60: 1667 },
+        { size: 75, cap40: 1636, cap60: 2455 },
+        { size: 101, cap40: 2969, cap60: 4454 }
+      ],
+      "PVC電管": [
+        { size: 16, cap40: 101, cap60: 152 },
+        { size: 20, cap40: 152, cap60: 228 },
+        { size: 28, cap40: 246, cap60: 369 },
+        { size: 35, cap40: 384, cap60: 577 },
+        { size: 41, cap40: 502, cap60: 753 },
+        { size: 52, cap40: 816, cap60: 1225 },
+        { size: 65, cap40: 1410, cap60: 2115 },
+        { size: 80, cap40: 1892, cap60: 2808 },
+        { size: 100, cap40: 3141, cap60: 4712 },
+        { size: 125, cap40: 4908, cap60: 7362 },
+        { size: 150, cap40: 6881, cap60: 10321 }
+      ]
+    };
+
+    const WIRE_TYPES = ["XLPE電力電纜", "PVC電纜", "PVC控制線", "PVC隔離線", "對絞隔離線"];
+    const STORAGE_KEY = "tw-conduit-tool-state-v5";
+    const OVERRIDE_KEY = "tw-conduit-tool-od-overrides-v5";
+
+    const state = {
+      pipeMode: "比較",
+      fillMode: "code",
+      customPipe: "RSG管|54",
+      projectName: "管徑初估",
+      routeName: "R-01",
+      lines: []
+    };
+
+    let odOverrides = {};
+    let catalog = [];
+    let dbSearchTimer = null;
+    let deferredInstallPrompt = null;
+
+    const $ = (selector) => document.querySelector(selector);
+    const fmt = (value, digits = 1) => {
+      if (!Number.isFinite(value)) return "";
+      return value.toLocaleString("zh-TW", { maximumFractionDigits: digits, minimumFractionDigits: digits });
+    };
+    const fmt0 = (value) => Number.isFinite(value) ? Math.round(value).toLocaleString("zh-TW") : "";
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+    function roundOd(value) {
+      return Math.round(value * 10) / 10;
+    }
+
+    function conductorDiameter(area) {
+      return Math.sqrt((4 * area) / Math.PI);
+    }
+
+    function estimatePowerCableOd(type, cores, area) {
+      const conductor = conductorDiameter(area);
+      const insulation = area <= 2 ? 0.8 : area <= 8 ? 1.0 : area <= 22 ? 1.25 : area <= 60 ? 1.6 : area <= 150 ? 2.1 : 2.7;
+      const jacket = area <= 8 ? 1.4 : area <= 38 ? 2.0 : area <= 100 ? 2.7 : area <= 250 ? 3.5 : 4.4;
+      const coreOd = conductor + insulation * 2 + (type === "XLPE電力電纜" ? 0.3 : 0);
+      const factors = { 1: 1.0, 2: 2.05, 3: 2.25, 4: 2.45 };
+      return roundOd(coreOd * (factors[cores] || Math.sqrt(cores) * 1.35) + jacket * 2);
+    }
+
+    function estimateControlCableOd(cores, area) {
+      const conductor = conductorDiameter(area);
+      const insulation = area <= 0.75 ? 0.55 : area <= 2 ? 0.7 : 0.9;
+      const coreOd = conductor + insulation * 2;
+      const bundle = coreOd * (Math.sqrt(cores) * 1.22);
+      const jacket = cores <= 5 ? 1.2 : cores <= 12 ? 1.5 : cores <= 24 ? 1.9 : 2.4;
+      return roundOd(bundle + jacket * 2);
+    }
+
+    function estimateTwistedShieldOd(pairs, area) {
+      const conductor = conductorDiameter(area);
+      const insulation = area <= 0.5 ? 0.45 : area <= 1.25 ? 0.58 : 0.72;
+      const pairOd = (conductor + insulation * 2) * 2.05;
+      const bundle = pairOd * (Math.sqrt(pairs) * 1.18);
+      const shieldAndJacket = pairs <= 2 ? 2.2 : pairs <= 8 ? 2.8 : 3.4;
+      return roundOd(bundle + shieldAndJacket);
+    }
+
+    function estimateShieldCableOd(cores, area) {
+      const conductor = conductorDiameter(area);
+      const insulation = area <= 0.75 ? 0.55 : area <= 2 ? 0.7 : 0.9;
+      const coreOd = conductor + insulation * 2;
+      const bundle = coreOd * (Math.sqrt(cores) * 1.2);
+      const shieldAndJacket = cores <= 2 ? 2.4 : cores <= 6 ? 3.0 : 3.6;
+      return roundOd(bundle + shieldAndJacket);
+    }
+
+    function buildCatalog() {
+      const rows = [];
+      const powerSizes = [1.25, 2, 3.5, 5.5, 8, 14, 22, 30, 38, 50, 60, 80, 100, 125, 150, 200, 250, 325, 400, 500];
+      const powerCores = [1, 2, 3, 4];
+      for (const type of ["XLPE電力電纜", "PVC電纜"]) {
+        for (const area of powerSizes) {
+          for (const cores of powerCores) {
+            rows.push({
+              id: `${type}|${cores}C x ${area}mm²`,
+              type,
+              spec: `${cores}C x ${area}mm²`,
+              od: estimatePowerCableOd(type, cores, area),
+              source: "預估，可改"
+            });
+          }
+        }
+      }
+
+      const controlAreas = [0.5, 0.75, 1.25, 2, 3.5, 5.5];
+      const controlCores = [2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 24, 30, 40, 50, 60];
+      for (const area of controlAreas) {
+        for (const cores of controlCores) {
+          rows.push({
+            id: `PVC控制線|${cores}C x ${area}mm²`,
+            type: "PVC控制線",
+            spec: `${cores}C x ${area}mm²`,
+            od: estimateControlCableOd(cores, area),
+            source: "預估，可改"
+          });
+        }
+      }
+
+      const shieldAreas = [0.5, 0.75, 1.25, 2, 3.5, 5.5];
+      const shieldCores = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      for (const area of shieldAreas) {
+        for (const cores of shieldCores) {
+          rows.push({
+            id: `PVC隔離線|${cores}C x ${area}mm²`,
+            type: "PVC隔離線",
+            spec: `${cores}C x ${area}mm²`,
+            od: estimateShieldCableOd(cores, area),
+            source: "預估，可改"
+          });
+        }
+      }
+
+      const pairAreas = [0.3, 0.5, 0.75, 1.25, 2];
+      const pairs = [1, 2, 4, 6, 8, 10, 12, 16, 20, 24];
+      for (const area of pairAreas) {
+        for (const pair of pairs) {
+          rows.push({
+            id: `對絞隔離線|${pair}P x ${area}mm²`,
+            type: "對絞隔離線",
+            spec: `${pair}P x ${area}mm²`,
+            od: estimateTwistedShieldOd(pair, area),
+            source: "預估，可改"
+          });
+        }
+      }
+      return rows;
+    }
+
+    function findSpec(id) {
+      return catalog.find((item) => item.id === id) || catalog[0];
+    }
+
+    function specsForType(type) {
+      return catalog.filter((item) => item.type === type);
+    }
+
+    function effectiveOd(id, rowOd) {
+      const spec = findSpec(id);
+      const explicit = Number(rowOd);
+      if (Number.isFinite(explicit) && explicit > 0) return { value: explicit, source: "手動" };
+      const saved = Number(odOverrides[id]);
+      if (Number.isFinite(saved) && saved > 0) return { value: saved, source: "資料庫" };
+      return { value: spec.od, source: "預估" };
+    }
+
+    function cableArea(od) {
+      return Math.PI * od * od / 4;
+    }
+
+    function fillRate(totalPieces) {
+      if (state.fillMode !== "code") return Number(state.fillMode);
+      if (totalPieces <= 0) return 0.4;
+      if (totalPieces === 1) return 0.53;
+      if (totalPieces === 2) return 0.31;
+      return 0.4;
+    }
+
+    function fillRateLabel(totalPieces) {
+      if (state.fillMode !== "code") return `${Math.round(Number(state.fillMode) * 100)}% 自訂`;
+      if (totalPieces <= 0) return "依法規";
+      if (totalPieces === 1) return "依法規：1條53%";
+      if (totalPieces === 2) return "依法規：2條31%";
+      return "依法規：超過2條40%";
+    }
+
+    function conduitCapacity(row, rate) {
+      if (rate === 0.4) return row.cap40;
+      if (rate === 0.6) return row.cap60;
+      return Math.round((row.cap40 / 0.4) * rate);
+    }
+
+    function pipeKey(type, size) {
+      return `${type}|${size}`;
+    }
+
+    function allPipeOptions() {
+      return Object.entries(CONDUITS).flatMap(([type, pipes]) =>
+        pipes.map((pipe) => ({
+          key: pipeKey(type, pipe.size),
+          type,
+          size: pipe.size,
+          pipe
+        }))
+      );
+    }
+
+    function selectedCustomPipe() {
+      const options = allPipeOptions();
+      return options.find((option) => option.key === state.customPipe) || options[0];
+    }
+
+    function recommend(type, totalArea, rate) {
+      const rows = CONDUITS[type].map((pipe) => ({
+        type,
+        size: pipe.size,
+        capacity: conduitCapacity(pipe, rate),
+        cap40: pipe.cap40
+      }));
+      const match = rows.find((pipe) => pipe.capacity >= totalArea);
+      if (!match) {
+        const last = rows[rows.length - 1];
+        return { type, size: "超出表列", capacity: last.capacity, usage: totalArea / last.capacity, ok: false };
+      }
+      return { ...match, usage: totalArea / match.capacity, ok: true };
+    }
+
+    function activeLines() {
+      return state.lines.filter((line) => line.enabled !== false);
+    }
+
+    function calculate() {
+      let totalPieces = 0;
+      let totalArea = 0;
+      const lines = activeLines().map((line) => {
+        const qty = Number(line.qty) || 0;
+        const od = effectiveOd(line.specId, line.od);
+        const eachArea = cableArea(od.value);
+        const area = eachArea * qty;
+        totalPieces += qty;
+        totalArea += area;
+        return { line, qty, od, eachArea, area };
+      });
+      const rate = fillRate(totalPieces);
+      const recommendations = Object.fromEntries(
+        Object.keys(CONDUITS).map((type) => [type, recommend(type, totalArea, rate)])
+      );
+      const selectedType = state.pipeMode === "比較" ? "RSG管" : state.pipeMode;
+      const customPipe = selectedCustomPipe();
+      const customInternalArea = customPipe.pipe.cap40 / 0.4;
+      const customCapacity = conduitCapacity(customPipe.pipe, rate);
+      return {
+        lines,
+        totalPieces,
+        totalArea,
+        rate,
+        requiredArea: rate ? totalArea / rate : 0,
+        recommendations,
+        selected: recommendations[selectedType],
+        custom: {
+          type: customPipe.type,
+          size: customPipe.size,
+          internalArea: customInternalArea,
+          capacity: customCapacity,
+          actualFill: customInternalArea ? totalArea / customInternalArea : 0,
+          usage: customCapacity ? totalArea / customCapacity : 0,
+          ok: totalArea <= customCapacity
+        }
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(OVERRIDE_KEY, JSON.stringify(odOverrides));
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.lines)) Object.assign(state, saved);
+        odOverrides = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || "{}") || {};
+      } catch {
+        odOverrides = {};
+      }
+      if (!state.lines.length) {
+        state.lines = [
+          { enabled: true, specId: "XLPE電力電纜|3C x 5.5mm²", qty: 1, od: "" },
+          { enabled: true, specId: "PVC控制線|12C x 1.25mm²", qty: 1, od: "" },
+          { enabled: true, specId: "對絞隔離線|2P x 0.75mm²", qty: 2, od: "" }
+        ];
+      }
+    }
+
+    function renderPipeModeSelect() {
+      const select = $("#pipeMode");
+      const options = ["比較", ...Object.keys(CONDUITS)];
+      select.innerHTML = options.map((type) => `<option value="${type}" ${type === state.pipeMode ? "selected" : ""}>${type === "比較" ? "比較全部" : type}</option>`).join("");
+      if (!options.includes(state.pipeMode)) {
+        state.pipeMode = "比較";
+        select.value = state.pipeMode;
+      }
+    }
+
+    function renderCustomPipeSelect() {
+      const select = $("#customPipe");
+      const current = state.customPipe;
+      select.innerHTML = allPipeOptions().map((option) => {
+        const label = `${option.type.replace("電管", "")} ${option.size} mm`;
+        return `<option value="${option.key}" ${option.key === current ? "selected" : ""}>${label}</option>`;
+      }).join("");
+      if (!select.value) {
+        state.customPipe = select.options[0]?.value || "";
+        select.value = state.customPipe;
+      }
+    }
+
+    function renderSummary(result) {
+      const selected = result.selected;
+      const statusClass = selected.ok && result.totalArea > 0 ? "ok" : result.totalArea > 0 ? "warn" : "";
+      const statusText = result.totalArea <= 0 ? "待輸入" : selected.ok ? "OK" : "超出表列";
+      $("#statusPill").className = `pill ${statusClass}`;
+      $("#statusPill").textContent = statusText;
+      $("#lineCountPill").textContent = `${state.lines.length} 筆`;
+
+      $("#summaryStrip").innerHTML = [
+        metric("總電纜數", `${fmt0(result.totalPieces)} 條`, "依電纜條數套用填充率"),
+        metric("截面積合計", `${fmt(result.totalArea)} mm²`, "所有啟用線材加總"),
+        metric("容許填充率", `${Math.round(result.rate * 100)}%`, fillRateLabel(result.totalPieces)),
+        metric("需求管內截面積", `${fmt(result.requiredArea)} mm²`, "總截面積 ÷ 填充率"),
+        metric("採用建議", selected.ok ? `${selected.type.replace("電管", "")} ${selected.size} mm` : "超出表列", `使用率 ${fmt(selected.usage * 100)}%`, statusClass),
+        metric("自選容積率", `${fmt(result.custom.actualFill * 100)}%`, `${result.custom.type.replace("電管", "")} ${result.custom.size} mm / 容許率使用 ${fmt(result.custom.usage * 100)}%`, result.custom.ok ? "ok" : "warn")
+      ].join("");
+    }
+
+    function metric(label, value, sub, cls = "") {
+      return `<div class="metric ${cls}">
+        <span class="label">${label}</span>
+        <span class="value">${value}</span>
+        <span class="sub">${sub}</span>
+      </div>`;
+    }
+
+    function renderLineRows() {
+      const body = $("#lineRows");
+      if (!state.lines.length) {
+        body.innerHTML = `<tr><td colspan="9"><div class="empty-note">尚未新增線材</div></td></tr>`;
+        return;
+      }
+      const result = calculate();
+      body.innerHTML = state.lines.map((line, index) => {
+        const spec = findSpec(line.specId);
+        const lineResult = result.lines.find((item) => item.line === line);
+        const od = effectiveOd(line.specId, line.od);
+        const typeOptions = WIRE_TYPES.map((type) => `<option value="${type}" ${type === spec.type ? "selected" : ""}>${type}</option>`).join("");
+        const specOptions = specsForType(spec.type).map((item) => `<option value="${item.id}" ${item.id === line.specId ? "selected" : ""}>${item.spec}</option>`).join("");
+        const sourceClass = od.source === "手動" ? "od-manual" : od.source === "預估" ? "od-estimated" : "";
+        return `<tr data-index="${index}">
+          <td class="center" data-label="啟用"><input type="checkbox" data-action="enabled" ${line.enabled === false ? "" : "checked"} aria-label="啟用線材"></td>
+          <td data-label="電線種類"><select data-action="type">${typeOptions}</select></td>
+          <td data-label="規格"><select data-action="spec">${specOptions}</select></td>
+          <td data-label="數量"><input type="number" min="0" step="1" data-action="qty" value="${line.qty ?? 1}"></td>
+          <td data-label="外徑(mm)"><input type="number" min="0" step="0.1" data-action="od" value="${line.od || ""}" placeholder="${fmt(od.value)}"></td>
+          <td class="num each-area" data-label="單條面積">${lineResult ? fmt(lineResult.eachArea) : ""}</td>
+          <td class="num total-area" data-label="合計面積">${lineResult ? fmt(lineResult.area) : ""}</td>
+          <td data-label="外徑來源"><span class="${sourceClass} od-source">${od.source}</span></td>
+          <td class="center" data-label="操作"><button type="button" class="danger" data-action="remove" title="刪除"><span aria-hidden="true">×</span></button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderRecommendations(result) {
+      $("#recommendRows").innerHTML = Object.keys(CONDUITS).map((type) => {
+        const item = result.recommendations[type];
+        const cls = item.ok ? "ok" : "warn";
+        return `<tr>
+          <td data-label="電管">${type}</td>
+          <td class="center" data-label="建議管徑"><span class="pill ${cls}">${item.ok ? `${item.size} mm` : "超出"}</span></td>
+          <td class="num" data-label="可用面積">${fmt(item.capacity)} mm²</td>
+          <td class="num" data-label="使用率">${fmt(item.usage * 100)}%</td>
+        </tr>`;
+      }).join("") + `<tr>
+          <td data-label="電管">自選</td>
+          <td class="center" data-label="自選管徑"><span class="pill ${result.custom.ok ? "ok" : "warn"}">${result.custom.type.replace("電管", "")} ${result.custom.size} mm</span></td>
+          <td class="num" data-label="可用面積">${fmt(result.custom.capacity)} mm²</td>
+          <td class="num" data-label="使用率">${fmt(result.custom.usage * 100)}%</td>
+        </tr>`;
+    }
+
+    function drawPreview(result) {
+      const canvas = $("#previewCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      const selected = result.selected;
+      const cx = w / 2;
+      const cy = h / 2;
+      const pipeR = 215;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      ctx.arc(0, 0, pipeR, 0, Math.PI * 2);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.lineWidth = 18;
+      ctx.strokeStyle = selected.ok ? "#0f766e" : "#991b1b";
+      ctx.stroke();
+
+      const fillAngle = Math.PI * 2 * clamp(selected.usage || 0, 0, 1);
+      ctx.beginPath();
+      ctx.arc(0, 0, pipeR + 18, -Math.PI / 2, -Math.PI / 2 + fillAngle);
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = selected.ok ? "#f2b84b" : "#ef4444";
+      ctx.stroke();
+
+      const cables = [];
+      for (const item of result.lines) {
+        for (let i = 0; i < item.qty && cables.length < 120; i++) {
+          cables.push({ od: item.od.value, type: findSpec(item.line.specId).type });
+        }
+      }
+      cables.sort((a, b) => b.od - a.od);
+      const maxOd = Math.max(1, ...cables.map((c) => c.od));
+      const scale = cables.length > 40 ? 5.4 : 7.0;
+      const palette = {
+        "XLPE電力電纜": "#4b8fe8",
+        "PVC電纜": "#ef6f6c",
+        "PVC控制線": "#f2b84b",
+        "PVC隔離線": "#10b981",
+        "對絞隔離線": "#7c83fd"
+      };
+      cables.forEach((cable, index) => {
+        const ring = Math.floor(Math.sqrt(index));
+        const angle = index * 2.399963;
+        const dist = Math.min(pipeR - 28, ring * 18 + 12);
+        const r = clamp((cable.od / maxOd) * scale + 5, 5, 26);
+        const x = Math.cos(angle) * dist;
+        const y = Math.sin(angle) * dist;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = palette[cable.type] || "#94a3b8";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = "#16202a";
+      ctx.font = "700 34px Microsoft JhengHei, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const label = result.totalArea > 0 ? (selected.ok ? `${selected.size} mm` : "超出") : "待輸入";
+      ctx.fillText(label, 0, -8);
+      ctx.font = "500 18px Microsoft JhengHei, sans-serif";
+      ctx.fillStyle = "#65717e";
+      ctx.fillText(state.pipeMode === "比較" ? selected.type : state.pipeMode, 0, 28);
+      ctx.restore();
+    }
+
+    function renderDb() {
+      const typeSelect = $("#dbType");
+      if (!typeSelect.options.length) {
+        typeSelect.innerHTML = WIRE_TYPES.map((type) => `<option value="${type}">${type}</option>`).join("");
+      }
+      const type = typeSelect.value || WIRE_TYPES[0];
+      const term = ($("#dbSearch").value || "").trim().toLowerCase();
+      const rows = catalog
+        .filter((item) => item.type === type)
+        .filter((item) => !term || item.spec.toLowerCase().includes(term))
+        .slice(0, 90);
+      $("#dbRows").innerHTML = rows.map((item) => {
+        const value = odOverrides[item.id] || item.od;
+        const source = odOverrides[item.id] ? "自訂" : item.source;
+        return `<tr data-id="${item.id}">
+          <td data-label="電線種類">${item.type}</td>
+          <td data-label="規格">${item.spec}</td>
+          <td data-label="外徑(mm)"><input type="number" min="0" step="0.1" data-action="db-od" value="${value}"></td>
+          <td data-label="來源">${source}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function updateLineCalculatedCells(result) {
+      const byLine = new Map(result.lines.map((item) => [item.line, item]));
+      document.querySelectorAll("#lineRows tr[data-index]").forEach((tr) => {
+        const index = Number(tr.dataset.index);
+        const line = state.lines[index];
+        const lineResult = byLine.get(line);
+        const od = effectiveOd(line.specId, line.od);
+        const odInput = tr.querySelector('[data-action="od"]');
+        const eachCell = tr.querySelector(".each-area");
+        const totalCell = tr.querySelector(".total-area");
+        const sourceCell = tr.querySelector(".od-source");
+
+        if (odInput) odInput.placeholder = fmt(od.value);
+        if (eachCell) eachCell.textContent = lineResult ? fmt(lineResult.eachArea) : "";
+        if (totalCell) totalCell.textContent = lineResult ? fmt(lineResult.area) : "";
+        if (sourceCell) {
+          sourceCell.textContent = od.source;
+          sourceCell.className = `od-source ${od.source === "手動" ? "od-manual" : od.source === "預估" ? "od-estimated" : ""}`;
+        }
+      });
+    }
+
+    function renderResults() {
+      const result = calculate();
+      renderSummary(result);
+      renderRecommendations(result);
+      drawPreview(result);
+      updateLineCalculatedCells(result);
+    }
+
+    function renderAll(options = {}) {
+      const { lines = true, db = true } = options;
+      $("#projectName").value = state.projectName;
+      $("#routeName").value = state.routeName;
+      $("#fillMode").value = state.fillMode || "code";
+      renderPipeModeSelect();
+      renderCustomPipeSelect();
+      if (lines) renderLineRows();
+      renderResults();
+      if (db) renderDb();
+    }
+
+    function addLine() {
+      state.lines.push({ enabled: true, specId: "XLPE電力電纜|3C x 5.5mm²", qty: 1, od: "" });
+      saveState();
+      renderAll();
+    }
+
+    function exportCsv() {
+      const result = calculate();
+      const rows = [
+        ["案名", state.projectName],
+        ["管路/迴路", state.routeName],
+        ["總電纜數", result.totalPieces],
+        ["總截面積(mm2)", result.totalArea.toFixed(2)],
+        ["容許填充率", fillRateLabel(result.totalPieces)],
+        [],
+        ["啟用", "電線種類", "規格", "數量", "外徑(mm)", "單條面積(mm2)", "合計面積(mm2)", "外徑來源"]
+      ];
+      for (const item of result.lines) {
+        const spec = findSpec(item.line.specId);
+        rows.push([
+          item.line.enabled === false ? "否" : "是",
+          spec.type,
+          spec.spec,
+          item.qty,
+          item.od.value.toFixed(1),
+          item.eachArea.toFixed(2),
+          item.area.toFixed(2),
+          item.od.source
+        ]);
+      }
+      rows.push([]);
+      rows.push(["電管", "建議管徑", "可用面積(mm2)", "使用率"]);
+      for (const type of Object.keys(CONDUITS)) {
+        const rec = result.recommendations[type];
+        rows.push([type, rec.ok ? `${rec.size}mm` : "超出表列", rec.capacity.toFixed(1), `${(rec.usage * 100).toFixed(1)}%`]);
+      }
+      rows.push(["自選", `${result.custom.type} ${result.custom.size}mm`, result.custom.capacity.toFixed(1), `${(result.custom.usage * 100).toFixed(1)}%`]);
+      rows.push(["自選實際容積率", "", "", `${(result.custom.actualFill * 100).toFixed(1)}%`]);
+      const csv = rows.map((row) => row.map((cell) => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${state.routeName || "conduit"}_管徑計算.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function wireTypeFromSpecId(specId) {
+      return findSpec(specId).type;
+    }
+
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest("button");
+      if (!target) return;
+      if (target.id === "addLineBtn") {
+        addLine();
+      } else if (target.id === "exportBtn") {
+        exportCsv();
+      } else if (target.id === "printBtn") {
+        window.print();
+      } else if (target.id === "clearBtn") {
+        state.lines = [];
+        saveState();
+        renderAll();
+      } else if (target.id === "resetDbBtn") {
+        odOverrides = {};
+        saveState();
+        renderAll();
+      } else if (target.dataset.action === "remove") {
+        const tr = target.closest("tr");
+        const index = Number(tr.dataset.index);
+        state.lines.splice(index, 1);
+        saveState();
+        renderAll();
+      }
+    });
+
+    $("#lineRows").addEventListener("change", (event) => {
+      const tr = event.target.closest("tr");
+      if (!tr) return;
+      const index = Number(tr.dataset.index);
+      const line = state.lines[index];
+      const action = event.target.dataset.action;
+      if (action === "enabled") line.enabled = event.target.checked;
+      if (action === "type") {
+        const first = specsForType(event.target.value)[0];
+        line.specId = first.id;
+        line.od = "";
+      }
+      if (action === "spec") {
+        line.specId = event.target.value;
+        line.od = "";
+      }
+      if (action === "qty") line.qty = Math.max(0, Math.round(Number(event.target.value) || 0));
+      if (action === "od") line.od = event.target.value;
+      saveState();
+      if (action === "type" || action === "spec") {
+        renderAll({ db: false });
+      } else {
+        renderResults();
+      }
+    });
+
+    $("#lineRows").addEventListener("input", (event) => {
+      const tr = event.target.closest("tr");
+      if (!tr) return;
+      const index = Number(tr.dataset.index);
+      const line = state.lines[index];
+      const action = event.target.dataset.action;
+      if (action === "qty") line.qty = Math.max(0, Math.round(Number(event.target.value) || 0));
+      if (action === "od") line.od = event.target.value;
+      if (action !== "qty" && action !== "od") return;
+      saveState();
+      renderResults();
+    });
+
+    $("#projectName").addEventListener("input", (event) => {
+      state.projectName = event.target.value;
+      saveState();
+    });
+
+    $("#routeName").addEventListener("input", (event) => {
+      state.routeName = event.target.value;
+      saveState();
+    });
+
+    $("#pipeMode").addEventListener("change", (event) => {
+      state.pipeMode = event.target.value;
+      saveState();
+      renderResults();
+    });
+
+    $("#fillMode").addEventListener("change", (event) => {
+      state.fillMode = event.target.value;
+      saveState();
+      renderResults();
+    });
+
+    $("#customPipe").addEventListener("change", (event) => {
+      state.customPipe = event.target.value;
+      saveState();
+      renderResults();
+    });
+
+    $("#dbType").addEventListener("change", renderDb);
+    $("#dbSearch").addEventListener("input", () => {
+      window.clearTimeout(dbSearchTimer);
+      dbSearchTimer = window.setTimeout(renderDb, 120);
+    });
+
+    $("#dbRows").addEventListener("input", (event) => {
+      if (event.target.dataset.action !== "db-od") return;
+      const id = event.target.closest("tr").dataset.id;
+      const value = Number(event.target.value);
+      if (Number.isFinite(value) && value > 0) {
+        odOverrides[id] = value;
+      } else {
+        delete odOverrides[id];
+      }
+      event.target.closest("tr").children[3].textContent = odOverrides[id] ? "自訂" : findSpec(id).source;
+      saveState();
+      renderResults();
+    });
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      $("#installBtn").hidden = false;
+    });
+
+    $("#installBtn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => null);
+      deferredInstallPrompt = null;
+      $("#installBtn").hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      $("#installBtn").hidden = true;
+    });
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    catalog = buildCatalog();
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>

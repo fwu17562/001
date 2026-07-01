@@ -1,0 +1,19 @@
+{
+  "name": "台灣電工法規電線管徑選用工具",
+  "short_name": "管徑選用",
+  "description": "可依電線種類、線徑、數量與管內容許率估算 EMT、PVC、RSG 電管管徑。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f6fb",
+  "theme_color": "#12343b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
