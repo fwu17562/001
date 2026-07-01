@@ -628,7 +628,7 @@
         <select id="customPipe"></select>
       </div>
       <button type="button" class="primary" id="addLineBtn"><span aria-hidden="true">＋</span>新增線材</button>
-      <button type="button" id="installBtn" hidden><span aria-hidden="true">▣</span>安裝APP</button>
+      <button type="button" id="installBtn"><span aria-hidden="true">▣</span>安裝APP</button>
       <button type="button" id="exportBtn"><span aria-hidden="true">↓</span>匯出CSV</button>
       <button type="button" id="printBtn"><span aria-hidden="true">⎙</span>列印</button>
       <button type="button" class="danger" id="clearBtn"><span aria-hidden="true">↺</span>清空</button>
@@ -1457,7 +1457,20 @@
     });
 
     $("#installBtn").addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
+      if (!deferredInstallPrompt) {
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+        if (isStandalone) {
+          window.alert("這個工具已經以 APP 方式開啟。");
+          return;
+        }
+        if (isIos) {
+          window.alert("iPhone/iPad 安裝方式：\n\n1. 請用 Safari 開啟本網站\n2. 點下方分享按鈕\n3. 選擇「加入主畫面」\n4. 按「新增」\n\n完成後就會像 APP 一樣出現在主畫面。");
+          return;
+        }
+        window.alert("如果沒有跳出安裝視窗，請用瀏覽器選單中的「安裝應用程式」或「加入主畫面」。");
+        return;
+      }
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice.catch(() => null);
       deferredInstallPrompt = null;

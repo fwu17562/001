@@ -1,8 +1,10 @@
-const CACHE_NAME = "tw-conduit-tool-v1";
+const CACHE_NAME = "tw-conduit-tool-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png",
   "./icon.svg"
 ];
 
